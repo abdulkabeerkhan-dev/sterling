@@ -1,0 +1,32 @@
+{
+  "name": "sterling-assistant",
+  "productName": "Sterling",
+  "version": "0.1.0",
+  "description": "A voice assistant for your own computer. It reads your email and calendar and briefs you every morning.",
+  "main": "src/main.js",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test --test-force-exit test/*.test.js",
+    "package": "node scripts/package.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "ical.js": "^2.2.1",
+    "imapflow": "^2.15.2",
+    "koffi": "^3.5.1",
+    "mailparser": "^3.15.12",
+    "mammoth": "^1.13.1",
+    "ntgcalls": "^3.0.7",
+    "telegram": "^2.26.22",
+    "unpdf": "^3.1.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@fontsource-variable/saira": "^6.0.0",
+    "electron": "^45.8.2",
+    "esbuild": "^0.28.2"
+  }
+}

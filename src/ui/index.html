@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Sterling</title><link rel="stylesheet" href="style.css"></head>
+<body data-state="idle">
+<canvas id="hud" aria-hidden="true"></canvas>
+<header>
+  <h1 id="name">Sterling</h1>
+  <button id="practice-off" class="tag" hidden>End practice</button>
+  <span class="gap"></span>
+  <button id="hand" class="quiet" aria-pressed="false">Hand control</button>
+  <button id="shape" class="quiet">Phone shape</button>
+  <button id="full" class="quiet">Full screen</button>
+  <button id="open-settings" class="quiet">Settings</button>
+</header>
+<main>
+  <section class="side left" aria-label="Your day">
+    <article data-topic="clock"><h2 id="date"></h2><div class="body"><time id="clock"></time></div></article>
+    <article data-topic="weather"><h2>Weather</h2><div class="body"></div></article>
+    <article data-topic="calendar"><h2>Today</h2><div class="body"></div></article>
+  </section>
+  <section class="middle">
+    <button id="touch" aria-label="Talk"></button>
+    <p id="status" role="status"></p>
+  </section>
+  <section class="side right" aria-label="Messages and news">
+    <article data-topic="hand" hidden><h2 id="hand-title">Hand control</h2><div class="body"><canvas id="hand-view" width="560" height="320" aria-hidden="true"></canvas><p id="hand-tip" class="none"></p></div></article>
+    <article data-topic="screen" hidden><h2>Your screen</h2><div class="body"></div></article>
+    <article data-topic="mail"><h2>Email</h2><div class="body"></div></article>
+    <article data-topic="todo"><h2>To do</h2><div class="body"></div></article>
+    <article data-topic="news"><h2>News</h2><div class="body"></div></article>
+    <article data-topic="system" hidden><h2>This computer</h2><div class="body"></div></article>
+  </section>
+</main>
+<footer>
+  <div id="talk"><p id="you"></p><p id="says" aria-live="polite"></p></div>
+  <div id="ask" hidden><span></span><button class="main" data-yes>Yes, open it</button><button data-no>No</button></div>
+  <p id="did" role="status"></p>
+  <form id="type"><button type="button" id="brief" class="quiet">Brief me</button><input id="words" autocomplete="off" aria-label="Type to Sterling"><button type="submit" class="quiet" id="send">Send</button><button type="button" id="stop" class="quiet" hidden>Stop</button>
+    <label class="switch"><input type="checkbox" id="hands"><span></span>Hands-free</label></form>
+</footer>
+<dialog id="welcome"><h2>Meet Sterling</h2>
+  <p>Your own voice assistant. It reads your email and calendar, tells you about your day, and opens things when you ask.</p>
+  <div class="row"><button class="main" id="w-practice">Try a practice run</button><button id="w-setup">Set it up</button></div>
+  <p class="small">The practice run uses made-up people and prepared answers. You don't need any keys.</p></dialog>
+<dialog id="settings"><form method="dialog" class="top"><h2>Settings</h2><button>Done</button></form>
+<div class="scroll">
+  <fieldset><legend>You</legend>
+    <label>Its name<input data-save="name" maxlength="24"></label><label>Your name<input data-save="user" maxlength="40"></label>
+    <label>What it calls you<input data-save="call" maxlength="24" placeholder="boss, sir, ma'am, or leave empty"></label><label>Your town<input data-save="place" maxlength="80" placeholder="Leeds, UK"></label></fieldset>
+  <fieldset class="link" data-connect="groq"><legend>Thinking and hearing: Groq</legend><p>One free key covers both. <button type="button" class="a" data-link="groq">Get a Groq key</button></p>
+    <div class="row"><input type="password" data-value placeholder="Paste your Groq key" autocomplete="off"><button type="button" data-go>Connect</button></div><p class="said"></p></fieldset>
+  <fieldset class="link" data-connect="eleven"><legend>Human voice: ElevenLabs</legend><p>Without this, it uses Groq's voice or your computer's. <button type="button" class="a" data-link="eleven">Get an ElevenLabs key</button></p>
+    <div class="row"><input type="password" data-value placeholder="Paste your ElevenLabs key" autocomplete="off"><button type="button" data-go>Connect</button></div><p class="said"></p></fieldset>
+  <fieldset><legend>Voice</legend><label>Speak with<select data-save="voice"><option value="auto">The best one connected</option><option value="eleven">ElevenLabs</option><option value="groq">Groq</option><option value="system">This computer</option></select></label>
+    <label id="el-row">ElevenLabs voice<select data-save="elevenVoice"></select></label><label id="gr-row">Groq voice<select data-save="groqVoice"></select></label><button type="button" id="hear-voice">Hear it</button></fieldset>
+  <fieldset class="link" data-connect="mail"><legend>Email</legend>
+    <p>It only reads your inbox. It can't send, delete or mark anything. For Gmail, turn on 2-Step Verification, then <button type="button" class="a" data-link="gmail">make an app password</button> and paste its 16 letters here.</p>
+    <label>Email address<input data-address type="email" autocomplete="off"></label><label>App password<input type="password" data-value autocomplete="off"></label><label>IMAP server, if it isn't Gmail, Yahoo or iCloud<input data-host placeholder="imap.example.com"></label>
+    <div class="row"><button type="button" data-go>Connect</button></div><p class="said"></p></fieldset>
+  <fieldset class="link" data-connect="calendars"><legend>Calendar</legend>
+    <p>In <button type="button" class="a" data-link="gcal">Google Calendar settings</button>, pick your calendar and copy <b>Secret address in iCal format</b>. Outlook and iCloud links work too. For more than one, leave a space between them.</p>
+    <div class="row"><input type="password" data-value placeholder="Paste the link" autocomplete="off"><button type="button" data-go>Connect</button></div><p class="said"></p></fieldset>
+  <fieldset id="sharing"><legend>Files</legend>
+    <p>Sterling can find, open and read files in the folders you pick. It stays out of everything else. Your phone, once linked, can ask for files from these folders too.</p><ul id="shared"></ul>
+    <div class="row"><button type="button" id="share-usual">Add Documents, Desktop and Downloads</button><button type="button" id="share-pick">Pick a folder</button></div>
+    <p class="small">When you ask about a file, its words go to your AI service. Sterling skips files that look like passwords or keys.</p></fieldset>
+  <fieldset class="link" data-connect="telegram"><legend>Your phone: Telegram</legend>
+    <p>Message Sterling from anywhere, and get files from this laptop. In Telegram, send /newbot to <button type="button" class="a" data-link="botfather">BotFather</button>, then paste the token it gives you.</p>
+    <div class="row"><input type="password" data-value placeholder="Paste your bot token" autocomplete="off"><button type="button" data-go>Connect</button></div><p class="said"></p>
+    <div id="pairing" hidden><p id="pair-words"></p><p id="pair-code" hidden></p><button type="button" id="pair">Link my phone</button></div>
+    <label class="switch" id="awake-row"><input type="checkbox" data-save="awake"><span></span>Keep this laptop awake while it's plugged in</label>
+    <p class="small">Sterling can only answer while this laptop is on and online. Your messages and the files you ask for pass through Telegram.</p></fieldset>
+  <fieldset id="calls" hidden><legend>Phone calls: Telegram</legend>
+    <p>Call Sterling from your phone, or let it ring you. It needs a Telegram account of its own, on a spare number. Never use your own account here, because Telegram can limit or close accounts that a program runs.</p>
+    <p id="calls-now" role="status"></p>
+    <div id="calls-in">
+      <p>1. Sign in to <button type="button" class="a" data-link="telegramapi">my.telegram.org</button> with the spare number. Fill in the short form there to get an API ID and API hash.</p>
+      <label>API ID<input data-c="apiId" inputmode="numeric" autocomplete="off"></label><label>API hash<input data-c="apiHash" type="password" autocomplete="off"></label><label>Spare number<input data-c="phone" placeholder="+44 7700 900123" autocomplete="off"></label>
+      <button type="button" id="calls-code">Send me a code</button>
+      <div id="calls-step2" hidden><label>2. The code from Telegram<input data-c="code" inputmode="numeric" autocomplete="off"></label><label id="calls-pass" hidden>That account's password<input data-c="password" type="password" autocomplete="off"></label><button type="button" id="calls-sign">Sign in</button></div>
+    </div>
+    <div id="calls-on" hidden><div class="row"><button type="button" id="call-now">Call my phone now</button><button type="button" id="calls-off">Sign out</button></div>
+      <label class="switch"><input type="checkbox" data-save="callReminders"><span></span>Ring me for reminders</label>
+      <label class="switch"><input type="checkbox" data-save="callMorning"><span></span>Ring me with my morning briefing</label></div>
+    <p class="said"></p>
+    <p class="small">Only your linked account can get through. Sterling hangs up on anyone else.</p></fieldset>
+  <fieldset><legend>Every morning</legend><label>Brief me at<input type="time" data-save="briefAt"></label>
+    <label class="switch"><input type="checkbox" data-save="startup"><span></span>Start with Windows and wait in the tray</label><p>It has to be running to brief you on time.</p>
+    <label>News from<select data-save="news"><option value="uk">UK (BBC)</option><option value="us">US (NPR)</option><option value="ca">Canada (CBC)</option><option value="world">World (BBC)</option><option value="none">No news</option></select></label></fieldset>
+  <fieldset><legend>Another brain</legend><p>Groq thinks by default. You can use Claude or Grok instead. Hearing still needs Groq.</p>
+    <label>Think with<select data-save="brain"></select></label><label>Model<select data-save="model"></select></label>
+    <div class="link" id="other-key"><div class="row"><input type="password" data-value placeholder="Paste its key" autocomplete="off"><button type="button" data-go>Connect</button></div><p><button type="button" class="a" data-link="">Get a key</button></p><p class="said"></p></div></fieldset>
+  <fieldset id="facts"><legend>What it remembers</legend><ul></ul></fieldset>
+  <p class="small">Your keys, email password and calendar links are locked on this computer. Your words, and the emails and events it reads for you, go to the AI service you pick. What it says goes to the voice service. In hands-free mode, speech it picks up goes to Groq, so it can listen for its name.</p>
+</div></dialog>
+<script type="module" src="app.js"></script></body></html>
