@@ -5,7 +5,7 @@ const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0));
 /** Reads gestures from 21 points on a hand. Kept apart from the camera so it can be tested. */
 export class Gestures {
   constructor() { this.reset(); }
-  reset() { this.grab = false; this.votes = 0; this.trail = []; this.rest = 0; this.p = null; }
+  reset() { this.grab = false; this.votes = 0; this.trail = []; this.rest = 0; this.p = null; this.since = 0; this.next = null; }
   /** points: x and y from 0 to 1, across a camera picture of the given width/height. now: milliseconds. */
   read(points, shape, now) {
     const q = points.map((p) => ({ x: (1 - p.x) * shape, y: p.y, z: (p.z || 0) * shape })); // mirrored, so your right is right
@@ -17,10 +17,14 @@ export class Gestures {
     // Slow hands get smoothed more, so the marker holds still when you do.
     if (this.p) { const v = Math.hypot(mid.x - this.p.x, mid.y - this.p.y), k = Math.min(1, 0.28 + v * 14); this.p = { x: this.p.x + (mid.x - this.p.x) * k, y: this.p.y + (mid.y - this.p.y) * k }; } else this.p = mid;
     let swipe = null;
-    if (open && !this.grab && now > this.rest) {
-      this.trail.push({ ...mid, now }); this.trail = this.trail.filter((s) => now - s.now < 320); const a = this.trail[0], dx = mid.x - a.x, dy = mid.y - a.y, took = now - a.now;
-      if (Math.abs(dx) > 0.3 && Math.abs(dx) > Math.abs(dy) * 2.2 && took > 60) { swipe = dx > 0 ? 'right' : 'left'; this.rest = now + 1300; this.trail = []; }
-    } else if (!open) this.trail = [];
+    if (!open || this.grab) { this.trail = []; this.since = 0; this.next = null; } else {
+      this.since ||= now; this.trail.push({ ...mid, now }); this.trail = this.trail.filter((s) => now - s.now < 320); const a = this.trail[0], dx = mid.x - a.x, dy = mid.y - a.y;
+      // Raising or lowering your hand isn't a swipe. So it must be up for a moment first, and still be in view just after.
+      if (this.next) { if (now - this.next.at > 130) { if (mid.y > 0.12 && mid.y < 0.86) swipe = this.next.way; this.next = null; this.rest = now + 1200; this.trail = []; } } else if (now > this.rest && now - this.since > 450 && now - a.now > 60) {
+        const way = Math.abs(dx) > 0.3 && Math.abs(dx) > Math.abs(dy) * 1.6 ? (dx > 0 ? 'right' : 'left') : Math.abs(dy) > 0.3 && Math.abs(dy) > Math.abs(dx) * 1.6 ? (dy > 0 ? 'down' : 'up') : null;
+        if (way) this.next = { way, at: now };
+      }
+    }
     // The middle of the picture reaches every corner, so you never have to stretch.
     const span = (v, lo, hi) => Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
     return { x: span(this.p.x, 0.16, 0.84), y: span(this.p.y, 0.2, 0.78), grab: this.grab, open, swipe };
@@ -53,7 +57,7 @@ export class Hands {
     const v = this.video, now = performance.now();
     if (v.currentTime !== this.last && v.videoWidth) {
       this.last = v.currentTime; let r = null; try { r = this.finder.detectForVideo(v, now); } catch (e) { console.warn(e); }
-      const points = r?.landmarks?.[0]; if (points) this.onHand(this.g.read(points, v.videoWidth / v.videoHeight, now), points); else { if (this.seen && now - this.seen > 600) this.g.reset(); this.onHand(null, null); } if (points) this.seen = now;
+      const points = r?.landmarks?.[0]; if (points) this.onHand(this.g.read(points, v.videoWidth / v.videoHeight, now), points); else { this.g.next = null; if (this.seen && now - this.seen > 600) this.g.reset(); this.onHand(null, null); } if (points) this.seen = now;
     }
     setTimeout(() => this.look(), 12); // a timer keeps going when another window covers this one
   }

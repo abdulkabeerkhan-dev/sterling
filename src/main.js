@@ -455,7 +455,7 @@ else {
     wc.setWindowOpenHandler(() => ({ action: 'deny' }));
     wc.on('will-navigate', (e) => e.preventDefault());
     const micOnly = (contents, permission, details) => contents === wc && permission === 'media' && (hand.it?.on || seeing || !(details?.mediaTypes || []).includes('video') && details?.mediaType !== 'video');
-    ipcMain.on('hand', (e, h) => { if (e.senderFrame !== wc.mainFrame || !hand.it) return; const n = (v) => Math.min(1, Math.max(0, Number(v) || 0)); try { hand.it.saw(h && { x: n(h.x), y: n(h.y), grab: !!h.grab, swipe: ['left', 'right'].includes(h.swipe) ? h.swipe : null }); } catch (err) { console.error('Hand:', err.message); } });
+    ipcMain.on('hand', (e, h) => { if (e.senderFrame !== wc.mainFrame || !hand.it) return; const n = (v) => Math.min(1, Math.max(0, Number(v) || 0)); try { hand.it.saw(h && { x: n(h.x), y: n(h.y), grab: !!h.grab, swipe: ['left', 'right', 'up', 'down'].includes(h.swipe) ? h.swipe : null }); } catch (err) { console.error('Hand:', err.message); } });
     wc.session.setPermissionRequestHandler((c, p, done, d) => done(micOnly(c, p, d)));
     wc.session.setPermissionCheckHandler((c, p, _o, d) => micOnly(c, p, d));
     for (const [name, fn] of Object.entries(handlers)) ipcMain.handle(name, async (e, ...a) => {

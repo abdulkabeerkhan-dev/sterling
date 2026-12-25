@@ -14,10 +14,12 @@ class Mover {
   front() { return this.all()[0] || null; }
   screenOf(w) { return screenAt(this.screens(), ...middle(w)); }
 
-  /** The next screen on that side, or null. */
+  /** The next screen that way, or null. With two screens, any throw means the other one, however they're arranged. */
   beside(from, side) {
-    const [fx] = middle(from.full);
-    return this.screens().filter((s) => s.id !== from.id && (side === 'left' ? middle(s.full)[0] < fx : middle(s.full)[0] > fx)).sort((a, b) => Math.abs(middle(a.full)[0] - fx) - Math.abs(middle(b.full)[0] - fx))[0] || null;
+    const others = this.screens().filter((s) => s.id !== from.id); if (others.length === 1) return others[0];
+    const [fx, fy] = middle(from.full), [ux, uy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[side];
+    const along = (s) => { const [x, y] = middle(s.full); return (x - fx) * ux + (y - fy) * uy; }, off = (s) => { const [x, y] = middle(s.full); return Math.abs((x - fx) * uy) + Math.abs((y - fy) * ux); };
+    return others.filter((s) => along(s) > off(s)).sort((p, q) => along(p) - along(q))[0] || null;
   }
 
   /** Moves a window to a screen, keeping its place and share of the space. */
@@ -36,11 +38,11 @@ class Mover {
     const s = this.screenOf(w).work, half = Math.round(s.w / 2);
     this.pc.place(w.id, where === 'right' ? s.x + half : s.x, s.y, where === 'right' ? s.w - half : half, s.h);
   }
-  /** A throw goes to the next screen. With no screen on that side, the window takes that half. */
+  /** A throw goes to the next screen. With only one screen, the window takes that half, or fills it for up and tucks away for down. */
   toss(side, w = this.front()) {
     if (!w) return null;
     const to = this.beside(this.screenOf(w), side);
-    if (to) this.send(w, to); else this.snap(w, side);
+    if (to) this.send(w, to); else if (side === 'down') this.pc.show(w.id, 'minimise'); else this.snap(w, side === 'up' ? 'full' : side);
     return { window: w, to: to ? 'screen' : 'half', side };
   }
 

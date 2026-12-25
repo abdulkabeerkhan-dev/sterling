@@ -26,9 +26,13 @@ test('grabbing, dragging and dropping carries a window to the other screen', () 
 });
 test('a window dropped half off the edge is pulled back in', () => { const pc = fakePc([doc]), m = new Mover({ pc, screens: () => TWO }); m.grab(110, 110); m.drag(4470, 1390); m.drop(4470, 1390); const w = pc.win[0]; assert.ok(w.x + w.w <= 4480 && w.y + w.h <= 1400); });
 test('a full-screen window goes full screen again where you drop it', () => { const pc = fakePc([{ ...doc, x: 0, y: 0, w: 1920, h: 1040, big: true }]), m = new Mover({ pc, screens: () => TWO }); m.grab(960, 500); assert.ok(pc.win[0].w < 1300); m.drag(3000, 600); m.drop(3000, 600); assert.ok(pc.win[0].big && pc.win[0].x > 1920); });
-test('a throw goes to the next screen, or to half of the only one', () => {
-  const pc = fakePc([doc]), m = new Mover({ pc, screens: () => TWO }); assert.equal(m.toss('right').to, 'screen'); assert.ok(pc.win[0].x >= 1920);
-  assert.equal(m.toss('right').to, 'half'); assert.equal(pc.win[0].x, 1920 + 1280); assert.equal(m.toss('left').to, 'screen'); assert.ok(pc.win[0].x < 1920);
+test('a throw goes to the other screen, beside or above, or to half of the only one', () => {
+  let pc = fakePc([doc]), m = new Mover({ pc, screens: () => TWO }); assert.equal(m.toss('right').to, 'screen'); assert.ok(pc.win[0].x >= 1920); assert.equal(m.toss('left').to, 'screen'); assert.ok(pc.win[0].x < 1920);
+  const STACK = [TWO[0], { id: 2, full: { x: 300, y: -720, w: 1280, h: 720 }, work: { x: 300, y: -720, w: 1280, h: 680 } }]; pc = fakePc([doc]); m = new Mover({ pc, screens: () => STACK });
+  m.toss('up'); assert.ok(pc.win[0].y < 0 && pc.win[0].y + pc.win[0].h <= -40 && pc.win[0].x >= 300); m.toss('down'); assert.ok(pc.win[0].y >= 0);
+  m.grab(pc.win[0].x + 5, pc.win[0].y + 5); m.drag(900, -400); assert.equal(m.drop(900, -400).screen.id, 2);
+  const three = [...TWO, { id: 3, full: { x: 0, y: -1080, w: 1920, h: 1080 }, work: { x: 0, y: -1080, w: 1920, h: 1080 } }]; m = new Mover({ pc: fakePc([doc]), screens: () => three }); assert.equal(m.beside(three[0], 'up').id, 3); assert.equal(m.beside(three[0], 'right').id, 2); assert.equal(m.beside(three[0], 'left'), null);
+  pc = fakePc([doc]); m = new Mover({ pc, screens: () => [TWO[0]] }); assert.equal(m.toss('right').to, 'half'); assert.equal(pc.win[0].x, 960);
 });
 test('finds windows by how people say them, and moves them', () => {
   const pc = fakePc([doc, chrome, { id: 9, title: 'Sterling', app: 'Sterling', x: 0, y: 0, w: 9, h: 9 }]), c = new Control({ pc, screens: () => TWO, mine: () => [9], clipboard: null });
@@ -71,5 +75,10 @@ test('reads fists, open hands and swipes', async () => {
   const g = new Gestures(); let r; for (let i = 0; i < 5; i++) r = g.read(make(true, 0.5), 1.33, i * 33); assert.ok(r.open && !r.grab);
   r = g.read(make(false, 0.5), 1.33, 200); assert.ok(!r.grab, 'one frame is not enough'); for (let i = 0; i < 4; i++) r = g.read(make(false, 0.5), 1.33, 233 + i * 33); assert.ok(r.grab);
   g.read(make(true, 0.5), 1.33, 400); r = g.read(make(false, 0.5), 1.33, 433); assert.ok(r.grab, 'one bad frame must not drop it'); for (let i = 0; i < 6; i++) r = g.read(make(true, 0.5), 1.33, 466 + i * 33); assert.ok(!r.grab);
-  let swipes = []; for (let i = 0; i < 10; i++) { r = g.read(make(true, 0.8 - i * 0.05), 1.33, 2000 + i * 25); if (r.swipe) swipes.push(r.swipe); } assert.deepEqual(swipes, ['right'], 'moving left in the picture is your right');
+  const run = (path) => { const h = new Gestures(), out = []; path.forEach(([x, y], i) => { const p = make(true, x).map((q) => ({ ...q, y: q.y + y })); const v = h.read(p, 1.33, 1000 + i * 30); if (v.swipe) out.push(v.swipe); }); return out; };
+  const hold = (x, y, n) => Array.from({ length: n }, () => [x, y]), go = (from, to, n) => Array.from({ length: n }, (_, i) => [from[0] + (to[0] - from[0]) * i / (n - 1), from[1] + (to[1] - from[1]) * i / (n - 1)]);
+  assert.deepEqual(run([...hold(0.8, 0, 18), ...go([0.8, 0], [0.35, 0], 8), ...hold(0.35, 0, 8)]), ['right'], 'moving left in the picture is your right');
+  assert.deepEqual(run([...hold(0.5, 0.2, 18), ...go([0.5, 0.2], [0.5, -0.2], 8), ...hold(0.5, -0.2, 8)]), ['up']);
+  assert.deepEqual(run([...go([0.5, 0.45], [0.5, 0], 8), ...hold(0.5, 0, 12)]), [], 'raising your hand is not a swipe');
+  assert.deepEqual(run([...hold(0.5, 0, 18), ...go([0.5, 0], [0.5, 0.45], 8)]), [], 'lowering your hand is not a swipe');
 });

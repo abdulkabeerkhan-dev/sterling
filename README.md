@@ -38,7 +38,7 @@ Press **Hand control**, or just ask for it. Then face your webcam:
 - **Open hand:** move the marker over any screen.
 - **Close your fist** on a window to grab it, and carry it wherever you like.
 - **Open your hand** to drop it there.
-- **Swipe** an open hand left or right to throw the front window to the next screen. With one screen, it takes that half.
+- **Swipe** an open hand to throw the front window to your other screen. Swipe towards it: sideways, up or down. With one screen, a sideways swipe fills that half.
 
 Good light helps, and so does keeping your whole hand in view. Windows won't let Sterling move programs that run as administrator. The camera picture stays on your computer, and the camera is only on while hand control is.
 

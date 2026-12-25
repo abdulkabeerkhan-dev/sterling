@@ -32,7 +32,9 @@ class Hand {
     if (!this.on) return;
     if (!h) { if (!this.lost) this.lost = Date.now(); if (Date.now() - this.lost > 500) { if (this.mover.held && this.at) this.let(); this.want = this.at = null; } return; }
     this.lost = 0; const a = this.map.map((s) => s.full), L = Math.min(...a.map((r) => r.x)), T = Math.min(...a.map((r) => r.y)), R = Math.max(...a.map((r) => r.x + r.w)), B = Math.max(...a.map((r) => r.y + r.h));
-    this.want = { x: L + h.x * (R - L), y: T + h.y * (B - T) }; this.at ||= { ...this.want };
+    this.want = { x: L + h.x * (R - L), y: T + h.y * (B - T) }; 
+    const s = screenAt(this.map, this.want.x, this.want.y).full, keep = (v, lo, hi) => Math.min(hi - 1, Math.max(lo, v)); // screens of different sizes leave gaps, so stay on one
+    this.want.x = keep(this.want.x, s.x, s.x + s.w); this.want.y = keep(this.want.y, s.y, s.y + s.h); this.at ||= { ...this.want };
     if (h.grab && !this.grab) { const w = this.mover.grab(this.at.x, this.at.y); this.tell({ did: w ? 'grab' : 'empty', name: w?.title }); }
     if (!h.grab && this.grab) this.let();
     this.grab = h.grab;

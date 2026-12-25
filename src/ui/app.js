@@ -135,7 +135,7 @@ S.on((x) => {
   if (x.type === 'thinking' && mode !== 'thinking') { turn++; mouth.stop(); ear.pause(); setMode('thinking'); }
   if (x.type === 'note') did(x.text);
   if (x.type === 'hands') handControl(x.on);
-  if (x.type === 'moved') { const n = (x.name || '').length > 34 ? `${x.name.slice(0, 32)}…` : x.name; trailNote = Date.now() + 1800; $('#hand-tip').textContent = x.did === 'grab' ? `Got ${n}` : x.did === 'drop' ? `Dropped ${n}` : x.did === 'toss' ? `Threw ${n} ${x.side}` : 'Nothing there to grab'; }
+  if (x.type === 'moved') { const n = (x.name || '').length > 34 ? `${x.name.slice(0, 32)}…` : x.name; trailNote = Date.now() + 1800; $('#hand-tip').textContent = x.did === 'grab' ? `Got ${n}` : x.did === 'drop' ? `Dropped ${n}` : x.did === 'toss' ? x.to === 'screen' ? `Threw ${n} to the other screen` : `Moved ${n}` : 'Nothing there to grab'; }
   if (x.type === 'stats') { stats = { ...stats, ...x }; if (!$('article[data-topic=system]').hidden) $('article[data-topic=system] .body').replaceChildren(...meters()); }
   if (x.type === 'photo') takePhoto();
   if (x.type === 'visible') ball.visible(x.on);
