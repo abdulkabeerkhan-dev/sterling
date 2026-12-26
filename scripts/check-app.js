@@ -17,8 +17,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const run = (expression) => new Promise((ok, no) => { const me = ++id; const on = (e) => { const m = JSON.parse(e.data); if (m.id !== me) return; ws.removeEventListener('message', on); if (m.error || m.result.exceptionDetails) no(new Error(JSON.stringify(m.error || m.result.exceptionDetails))); else ok(m.result.result.value); }; ws.addEventListener('message', on); ws.send(JSON.stringify({ id: me, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } })); });
     await wait(2000); await run("document.querySelector('#w-practice').click()"); await wait(2000);
     const before = await run("document.querySelector('#says').textContent"); await run("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Brief me').click()");
-    let said = before; for (let i = 0; i < 30 && said === before; i++) { await wait(500); said = await run("document.querySelector('#says').textContent"); }
-    if (said === before) throw new Error('The briefing never started'); console.log('It said:', said);
+    let said = ''; for (let i = 0; i < 60 && (said.length < 20 || said === before); i++) { await wait(500); said = (await run("document.querySelector('#says').textContent")).trim(); }
+    if (said.length < 20 || said === before) throw new Error(`The briefing never started: "${said}"`); console.log('It said:', said);
     if (!(await run("!!document.querySelector('[data-connect=groq] [data-go]')"))) throw new Error('No Groq box in Settings');
     if (closed !== null) throw new Error('Sterling closed early'); console.log('Sterling works.');
   } finally { try { execFileSync('taskkill', ['/pid', String(app.pid), '/t', '/f'], { stdio: 'ignore' }); } catch {} }

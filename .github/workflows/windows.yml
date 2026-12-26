@@ -19,5 +19,9 @@ jobs:
       - run: npm run package
       - run: node scripts/check-app.js
       - if: always()
-        run: npm test
-        timeout-minutes: 4
+        run: node --test --test-force-exit --test-timeout=60000 test/sterling.test.js test/pc.test.js test/phone.test.js test/conversation.test.js
+        timeout-minutes: 3
+      # Phone calls are still being built, and stay switched off in the app until this passes.
+      - if: always()
+        run: node --test --test-force-exit --test-timeout=60000 test/call.test.js
+        timeout-minutes: 2
