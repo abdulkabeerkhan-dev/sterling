@@ -40,6 +40,8 @@ Then ask things like:
 
 Tap the core or press space to talk. Turn on **Hands-free** and you can say its name instead. Press Esc to stop it.
 
+Want to start it with a clap? Turn on **Clap** and clap once, from where you usually sit or stand, so it learns how loud you are. After that, one clap gets it listening, even if it's minimised. Moved somewhere else, or changed your microphone? Turn the switch off and on again to teach it afresh.
+
 ## Move windows with your hand
 
 Press **Hand control**, or just ask for it. Then face your webcam:
@@ -110,7 +112,7 @@ Then message your bot, or send it a voice note: "Send me the latest invoice." Fi
 
 ## Your privacy
 
-Keys, your email password and calendar links are locked with Windows' own encryption. Sterling opens your inbox read-only. Your words, and the emails and events it reads for you, go to the AI service you pick. What it says goes to the voice service. When you ask it to look at your screen or camera, that one picture goes to Groq. When you ask about a file or something you copied, those words go to your AI service. In hands-free mode, speech it picks up goes to Groq so it can listen for its name.
+Keys, your email password and calendar links are locked with Windows' own encryption. Sterling opens your inbox read-only. Your words, and the emails and events it reads for you, go to the AI service you pick. What it says goes to the voice service. When you ask it to look at your screen or camera, that one picture goes to Groq. When you ask about a file or something you copied, those words go to your AI service. In hands-free mode, speech it picks up goes to Groq so it can listen for its name. With **Clap** on, the microphone stays open, but the sound stays on your computer until you clap.
 
 Emails and files can hold tricks aimed at an AI. Once Sterling has read one, it asks you before it opens any website.
 

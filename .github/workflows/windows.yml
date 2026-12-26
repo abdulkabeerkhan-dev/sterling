@@ -19,5 +19,5 @@ jobs:
       - run: npm run package
       - run: node scripts/check-app.js
       - if: always()
-        run: node --test --test-force-exit --test-timeout=60000 test/sterling.test.js test/pc.test.js test/phone.test.js test/conversation.test.js
+        run: node --test --test-force-exit --test-timeout=60000 test/sterling.test.js test/pc.test.js test/phone.test.js test/conversation.test.js test/clap.test.js
         timeout-minutes: 3

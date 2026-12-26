@@ -1,6 +1,6 @@
 import { hud } from './hud.js';
 import { Hands, BONES } from './hands.js';
-import { Ear } from './ear.js';
+import { Ear, ClapEar } from './ear.js';
 import { wav } from './cut.mjs';
 import { Mouth } from './mouth.js';
 
@@ -12,7 +12,7 @@ const setMode = (m) => {
   if (!onCall) { $('#stop').textContent = 'Stop'; $('#words').disabled = $('#brief').disabled = false; }
   mode = m; document.body.dataset.state = m === 'waiting' ? 'idle' : m;
   $('#stop').hidden = !(m === 'thinking' || m === 'speaking'); $('#send').hidden = !$('#stop').hidden;
-  $('#status').textContent = m === 'listening' ? 'Listening' : m === 'thinking' ? 'Thinking' : m === 'speaking' ? '' : m === 'waiting' ? `Say "${st.name}"` : st?.ears ? 'Press space or tap to talk' : 'Type below to talk';
+  $('#status').textContent = m === 'listening' ? 'Listening' : m === 'thinking' ? 'Thinking' : m === 'speaking' ? '' : m === 'waiting' ? `Say "${st.name}"${st.clap ? ' or clap' : ''}` : st?.ears ? (st.clap ? 'Clap, tap or press space to talk' : 'Press space or tap to talk') : 'Type below to talk';
 };
 const say = (t) => { $('#says').textContent = t; };
 const you = (t) => { $('#you').textContent = t; };
@@ -162,6 +162,31 @@ $('#hands').onchange = async (e) => {
   if (e.target.checked && !st.ears) { e.target.checked = false; say('I need your Groq key to hear you. Add it in Settings.'); return; }
   st = await S.save({ handsFree: e.target.checked }); if (mode === 'idle' || mode === 'waiting') rest(); else if (!st.handsFree) ear.pause();
 };
+/* Clap to talk */
+let learning = null;
+const claps = new ClapEar({
+  onClap(loud) {
+    if (learning) return learning(loud);
+    if (!st.clap || onCall || $('dialog[open]') || mode === 'listening' || mode === 'thinking') return;
+    turn++; hearing = false; S.clapped().catch(() => {}); did('Heard your clap'); talk();
+  },
+  onLost() { if (learning) learning(0); else clapTrouble(); },
+});
+function clapTrouble(e) { if (e) console.warn(e); claps.stop(); st.clap = false; $('#clap').checked = false; if (mode === 'idle' || mode === 'waiting') setMode(mode); say("I can't use your microphone to hear claps. Check it's plugged in and allowed in Windows privacy settings."); }
+/** The microphone is only open for claps while the switch is on. */
+async function clapReady() { $('#clap').checked = !!(st.clap && st.ears) || !!learning; if (learning) return; if (!st.clap || !st.ears) return claps.stop(); claps.level = st.clapLevel; try { await claps.start(); if (!st.clap) claps.stop(); } catch (e) { clapTrouble(e); } }
+$('#clap').onchange = async (e) => {
+  const on = e.target.checked;
+  if (!on) { learning?.(0, true); st = await S.save({ clap: false }); claps.stop(); if (mode === 'idle' || mode === 'waiting') setMode(mode); return; }
+  if (!st.ears) { e.target.checked = false; say('I need your Groq key to hear you. Add it in Settings.'); return; }
+  if (mode === 'speaking' || mode === 'thinking') { hush(); mode = 'idle'; rest(); }
+  claps.level = 0; let timer; const heard = new Promise((r) => { learning = (loud, quit) => r({ loud, quit }); timer = setTimeout(() => r({ loud: 0 }), 15000); });
+  try { await claps.start(); } catch (err) { clearTimeout(timer); learning = null; return clapTrouble(err); }
+  you(''); say('Clap once, from where you usually sit or stand.');
+  const { loud, quit } = await heard; clearTimeout(timer); learning = null; if (quit) { say(''); return; }
+  if (!loud) { claps.stop(); $('#clap').checked = false; say("I didn't hear a clap. Turn the switch on and try again, a little louder or closer."); return; }
+  st = await S.save({ clap: true, clapLevel: loud }); claps.level = loud; say('Got it. Clap whenever you want me.'); if (mode === 'idle' || mode === 'waiting') setMode(mode);
+};
 addEventListener('keydown', (e) => {
   if ($('dialog[open]')) return;
   if (e.key === 'Escape') { if (mode !== 'idle' && mode !== 'waiting') $('#stop').onclick(); }
@@ -217,7 +242,7 @@ $('#practice-off').onclick = async () => { hush(); await refresh(await S.practic
 async function refresh(x) {
   const lost = st?.practice !== x.practice; st = x;
   $('#name').textContent = document.title = st.name; $('#words').placeholder = st.practice ? 'Try: what did Daniel say?' : `Ask ${st.name} anything`; $('#words').setAttribute('aria-label', `Type to ${st.name}`);
-  $('#practice-off').hidden = !st.practice; $('#hands').checked = st.handsFree && st.ears;
+  $('#practice-off').hidden = !st.practice; $('#hands').checked = st.handsFree && st.ears; clapReady();
   if (lost && !st.practice) for (const k of ['weather', 'calendar', 'mail', 'todo', 'news']) $(`article[data-topic=${k}] .body`).replaceChildren();
   emptyPanels(); if (mode === 'idle' || mode === 'waiting') setMode(mode);
 }

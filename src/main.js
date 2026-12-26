@@ -318,7 +318,7 @@ function state() {
     name: me().name, user: settings.user || '', call: settings.call || '', place: settings.place || '', news: settings.news || 'uk', brain: brain(), model: model(),
     brains: Object.entries(PROVIDERS).map(([id, p]) => ({ id, label: p.label, models: p.models, hasKey: !!secret(id) })),
     ears: !!secret('groq'), hasEleven: !!secret('eleven'), voice: settings.voice || 'auto', engine: engine(), elevenVoice: settings.elevenVoice || '', groqVoice: settings.groqVoice || 'daniel', groqVoices: speech.GROQ_VOICES,
-    mail: { address: settings.mail?.address || '', on: real.has.mail }, calendars: links().length, briefAt: settings.briefAt || '', startup: !!settings.startup, handsFree: !!settings.handsFree,
+    mail: { address: settings.mail?.address || '', on: real.has.mail }, calendars: links().length, briefAt: settings.briefAt || '', startup: !!settings.startup, handsFree: !!settings.handsFree, clap: !!settings.clap, clapLevel: settings.clapLevel || 0,
     phone: { on: !!settings.phone && !!secret('telegram'), bot: !!secret('telegram'), who: settings.phone?.name || '', link: bot?.name || '', problem: botStatus }, calls: { ...callInfo, offered: CALLS, on: !!secret('calls'), met: !!settings.callPeer, voice: !!(secret('eleven') || secret('groq')) }, callReminders: !!settings.callReminders, callMorning: !!settings.callMorning, shared: settings.shared || [], awake: settings.awake !== false,
     facts: settings.facts || [], has: source.has, practice, ready: !!secret(brain()), seen: !!settings.seen, windows: process.platform === 'win32',
   };
@@ -338,6 +338,8 @@ const handlers = {
     if (speech.GROQ_VOICES.includes(x.groqVoice)) settings.groqVoice = x.groqVoice;
     if ('briefAt' in x && /^(\d\d:\d\d)?$/.test(x.briefAt)) settings.briefAt = x.briefAt;
     if ('handsFree' in x) settings.handsFree = !!x.handsFree;
+    if ('clap' in x) settings.clap = !!x.clap;
+    if (x.clapLevel > 0 && x.clapLevel <= 1) settings.clapLevel = Number(x.clapLevel);
     if ('awake' in x) { settings.awake = !!x.awake; stayAwake(); }
     for (const k of ['callReminders', 'callMorning']) if (k in x) settings[k] = !!x[k];
     if ('unshare' in x) settings.shared = (settings.shared || []).filter((d) => d !== x.unshare);
@@ -398,6 +400,8 @@ const handlers = {
     if (what === 'desktop') { await control.computer('show_desktop'); hand.it.say('Desktop'); }
     if (what === 'listen' || what === 'yes' || what === 'no') hand.it.say({ listen: 'Listening', yes: 'Yes', no: 'No' }[what]);
   },
+  /** A clap brings Sterling back if it's minimised or waiting in the tray. */
+  clapped() { if (win && (win.isMinimized() || !win.isVisible())) show(); },
   handModel: () => fs.readFileSync(path.join(__dirname, 'ui', 'hand', 'hand_landmarker.task')),
   hangUp() { talk?.hangUp(); },
   pair() { if (!bot) throw new FriendlyError('Connect your bot first.'); delete settings.phone; store(); bot.owner = null; stopCalls(); stayAwake(); return bot.pair(); },

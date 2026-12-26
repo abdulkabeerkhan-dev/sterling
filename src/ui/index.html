@@ -38,7 +38,7 @@
   <div id="ask" hidden><span></span><button class="main" data-yes>Yes, open it</button><button data-no>No</button></div>
   <p id="did" role="status"></p>
   <form id="type"><button type="button" id="brief" class="quiet">Brief me</button><input id="words" autocomplete="off" aria-label="Type to Sterling"><button type="submit" class="quiet" id="send">Send</button><button type="button" id="stop" class="quiet" hidden>Stop</button>
-    <label class="switch"><input type="checkbox" id="hands"><span></span>Hands-free</label></form>
+    <label class="switch"><input type="checkbox" id="clap"><span></span>Clap</label><label class="switch"><input type="checkbox" id="hands"><span></span>Hands-free</label></form>
 </footer>
 <dialog id="welcome"><h2>Meet Sterling</h2>
   <p>Your own voice assistant. It reads your email and calendar, tells you about your day, and opens things when you ask.</p>
@@ -93,6 +93,6 @@
     <label>Think with<select data-save="brain"></select></label><label>Model<select data-save="model"></select></label>
     <div class="link" id="other-key"><div class="row"><input type="password" data-value placeholder="Paste its key" autocomplete="off"><button type="button" data-go>Connect</button></div><p><button type="button" class="a" data-link="">Get a key</button></p><p class="said"></p></div></fieldset>
   <fieldset id="facts"><legend>What it remembers</legend><ul></ul></fieldset>
-  <p class="small">Your keys, email password and calendar links are locked on this computer. Your words, and the emails and events it reads for you, go to the AI service you pick. What it says goes to the voice service. In hands-free mode, speech it picks up goes to Groq, so it can listen for its name.</p>
+  <p class="small">Your keys, email password and calendar links are locked on this computer. Your words, and the emails and events it reads for you, go to the AI service you pick. What it says goes to the voice service. In hands-free mode, speech it picks up goes to Groq, so it can listen for its name. With Clap on, the microphone stays open, but the sound stays on this computer until you clap.</p>
 </div></dialog>
 <script type="module" src="app.js"></script></body></html>
