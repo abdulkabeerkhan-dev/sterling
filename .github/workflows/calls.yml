@@ -1,0 +1,19 @@
+# Phone calls are still being built, and they freeze on Windows. They stay switched off in the app until this passes, so it only runs by hand.
+name: Phone calls
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: node --test --test-force-exit --test-timeout=60000 test/call.test.js
+        timeout-minutes: 2
