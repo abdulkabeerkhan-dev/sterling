@@ -8,7 +8,7 @@ Your own voice assistant for Windows, with a film-style display. It answers in a
 
 You need Windows 10 or 11, 64-bit. You don't need to install anything else.
 
-1. **[Download Sterling for Windows](https://github.com/abdulkabeerkhan-dev/sterling/releases/latest/download/Sterling-windows.zip)**.
+1. **[Download Sterling for Windows](https://github.com/abdulkabeerkhan-dev/sterling/releases/latest/download/Sterling-windows.zip)**. If that link doesn't work yet, the download is still on its way. You can [run it from the code](#run-it-from-the-code) until then.
 2. Right-click the zip, choose **Extract All**, and wait for it to finish. Don't run it from inside the zip.
 3. Open the new folder and double-click **Sterling.exe**.
 4. Windows may say it "protected your PC", because Sterling is free and isn't signed. Press **More info**, then **Run anyway**.
