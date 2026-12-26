@@ -82,3 +82,30 @@ test('reads fists, open hands and swipes', async () => {
   assert.deepEqual(run([...go([0.5, 0.45], [0.5, 0], 8), ...hold(0.5, 0, 12)]), [], 'raising your hand is not a swipe');
   assert.deepEqual(run([...hold(0.5, 0, 18), ...go([0.5, 0], [0.5, 0.45], 8)]), [], 'lowering your hand is not a swipe');
 });
+/** A made-up hand. up: which of index, middle, ring and little finger stand. thumb: 'in', 'up' or 'down'. */
+const shape = (up, { x = 0.5, y = 0, thumb = 'in', tip } = {}) => { const p = Array.from({ length: 21 }, () => ({ x, y: 0.7 + y, z: 0 })); [5, 9, 13, 17].forEach((b, i) => { const X = x - 0.06 + i * 0.04; for (const [k, Y] of [[0, 0.5], [1, 0.42], [2, up[i] ? 0.36 : 0.5], [3, up[i] ? 0.3 : 0.56]]) p[b + k] = { x: X, y: Y + y, z: 0 }; }); p[4] = thumb === 'up' ? { x: x - 0.06, y: 0.3 + y, z: 0 } : thumb === 'down' ? { x: x - 0.06, y: 0.75 + y, z: 0 } : { x: x - 0.02, y: 0.52 + y, z: 0 }; if (tip) p[8] = { ...tip, z: 0 }; return p; };
+const O = [1, 1, 1, 1], F = [0, 0, 0, 0];
+test('holding a sign fires once, and a quick one does nothing', async () => {
+  const { Gestures } = await import('../src/ui/hands.js');
+  const acts = (hand, frames) => { const g = new Gestures(), out = []; let grabbed = false; for (let i = 0; i < frames; i++) { const r = g.read(hand, 1.33, 1000 + i * 33); if (r.act) out.push(r.act); grabbed ||= r.grab; } return [out.join(), grabbed]; };
+  for (const [hand, act] of [[shape([1, 1, 0, 0]), 'listen'], [shape([1, 1, 1, 0]), 'play'], [shape([1, 0, 0, 1]), 'desktop'], [shape(F, { thumb: 'up' }), 'yes'], [shape(F, { thumb: 'down' }), 'no']]) { assert.deepEqual(acts(hand, 90), [act, false]); assert.deepEqual(acts(hand, 12), ['', false]); }
+  assert.deepEqual(acts(shape(F), 60), ['', true]); assert.deepEqual(acts(shape(O), 60), ['', false]); assert.deepEqual(acts(shape([1, 0, 0, 0]), 60), ['', false]);
+});
+test('a finger circle turns the volume, clockwise for louder, and a still or shaking finger does not', async () => {
+  const { Gestures } = await import('../src/ui/hands.js');
+  const steps = (path) => { const g = new Gestures(); let n = 0; for (let i = 0; i < 90; i++) n += g.read(shape([1, 0, 0, 0], { tip: path(i) }), 1.33, i * 33).turn; return n; };
+  const round = (dir) => (i) => ({ x: 0.44 - 0.05 * Math.cos(dir * i * 0.3), y: 0.25 + 0.06 * Math.sin(dir * i * 0.3) }); // the picture is mirrored
+  assert.ok(steps(round(1)) > 15, `${steps(round(1))}`); assert.ok(steps(round(-1)) < -15);
+  assert.equal(steps((i) => ({ x: 0.44 + (i % 3) * 0.003, y: 0.3 })), 0); assert.equal(steps((i) => ({ x: 0.44 + (i % 2 ? 0.05 : -0.05), y: 0.3 })), 0);
+});
+test('two fists stretch a window, and either hand can lead', async () => {
+  const { Pair } = await import('../src/ui/hands.js'); const p = new Pair(); let r;
+  for (let i = 0; i < 6; i++) r = p.read([shape(O, { x: 0.7 }), shape(O, { x: 0.3 })], 1.33, i * 33); assert.ok(r && !r.grab && !r.two);
+  for (let i = 6; i < 12; i++) r = p.read([shape(O, { x: 0.7 }), shape(F, { x: 0.3 })], 1.33, i * 33); assert.ok(r.grab && !r.two && r.x > 0.5, 'the hand that grabs leads');
+  for (let i = 12; i < 18; i++) r = p.read(i % 2 ? [shape(F, { x: 0.3 }), shape(F, { x: 0.7 })] : [shape(F, { x: 0.7 }), shape(F, { x: 0.3 })], 1.33, i * 33); assert.ok(r.two && r.x > 0.5 && r.two.x < 0.5, 'the camera may list them in any order');
+  for (let i = 18; i < 24; i++) r = p.read([shape(F, { x: 0.3 }), shape(O, { x: 0.7 })], 1.33, i * 33); assert.ok(r.grab && !r.two);
+  const pc = fakePc([doc]), m = new Mover({ pc, screens: () => TWO }); m.grab(500, 400); m.stretch({ x: 400, y: 400 }, { x: 600, y: 400 }); assert.equal(Math.round(pc.win[0].w), 800);
+  m.stretch({ x: 350, y: 400 }, { x: 650, y: 400 }); assert.equal(Math.round(pc.win[0].w), 1200); assert.equal(Math.round(pc.win[0].h), 900); assert.equal(Math.round(pc.win[0].x + 600), 500);
+  m.stretch({ x: 100, y: 400 }, { x: 1500, y: 400 }); assert.ok(pc.win[0].w <= 1920 && pc.win[0].h <= 1040); m.stretch({ x: 490, y: 400 }, { x: 510, y: 400 }); assert.ok(pc.win[0].w >= 320);
+  const w = { ...pc.win[0] }; m.relax(510, 400); m.drag(510, 400); assert.equal(Math.round(pc.win[0].x), Math.round(w.x));
+});

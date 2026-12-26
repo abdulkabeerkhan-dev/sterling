@@ -390,6 +390,14 @@ const handlers = {
   callNow() { if (!dial(`Hello${me().call ? `, ${me().call}` : ''}. ${me().name} here. The line works.`)) throw new FriendlyError('Calls are not ready yet.'); },
   handOn(on) { if (on && pc.missing) throw new FriendlyError('Hand control needs Windows.'); hand.it ||= new Hand({ pc, tell: (x) => send({ type: 'moved', ...x }) }); if (on) hand.it.start(); else hand.it.stop(); },
   photo(b) { photo?.(b instanceof Uint8Array && b.length < 6e6 ? b : null); },
+  /** What a hand sign does to the computer. The window handles listening, yes and no itself. */
+  async handAct(what, by) {
+    if (!hand.it?.on) return; const n = Math.max(-6, Math.min(6, Math.trunc(Number(by) || 0)));
+    if (what === 'volume' && n) { control.tap(n > 0 ? 0xaf : 0xae, Math.abs(n)); hand.it.say(n > 0 ? 'Louder' : 'Quieter', Math.sign(n)); }
+    if (what === 'play') { await control.computer('play_pause'); hand.it.say('Play or pause'); }
+    if (what === 'desktop') { await control.computer('show_desktop'); hand.it.say('Desktop'); }
+    if (what === 'listen' || what === 'yes' || what === 'no') hand.it.say({ listen: 'Listening', yes: 'Yes', no: 'No' }[what]);
+  },
   handModel: () => fs.readFileSync(path.join(__dirname, 'ui', 'hand', 'hand_landmarker.task')),
   hangUp() { talk?.hangUp(); },
   pair() { if (!bot) throw new FriendlyError('Connect your bot first.'); delete settings.phone; store(); bot.owner = null; stopCalls(); stayAwake(); return bot.pair(); },
@@ -455,7 +463,10 @@ else {
     wc.setWindowOpenHandler(() => ({ action: 'deny' }));
     wc.on('will-navigate', (e) => e.preventDefault());
     const micOnly = (contents, permission, details) => contents === wc && permission === 'media' && (hand.it?.on || seeing || !(details?.mediaTypes || []).includes('video') && details?.mediaType !== 'video');
-    ipcMain.on('hand', (e, h) => { if (e.senderFrame !== wc.mainFrame || !hand.it) return; const n = (v) => Math.min(1, Math.max(0, Number(v) || 0)); try { hand.it.saw(h && { x: n(h.x), y: n(h.y), grab: !!h.grab, swipe: ['left', 'right', 'up', 'down'].includes(h.swipe) ? h.swipe : null }); } catch (err) { console.error('Hand:', err.message); } });
+    ipcMain.on('hand', (e, h) => {
+      if (e.senderFrame !== wc.mainFrame || !hand.it) return; const n = (v) => Math.min(1, Math.max(0, Number(v) || 0)), at = (p) => ({ x: n(p.x), y: n(p.y) });
+      try { hand.it.saw(h && { ...at(h), grab: !!h.grab, two: h.two ? at(h.two) : null, sign: String(h.sign || ''), held: n(h.held), turning: !!h.turning, swipe: ['left', 'right', 'up', 'down'].includes(h.swipe) ? h.swipe : null }); } catch (err) { console.error('Hand:', err.message); }
+    });
     wc.session.setPermissionRequestHandler((c, p, done, d) => done(micOnly(c, p, d)));
     wc.session.setPermissionCheckHandler((c, p, _o, d) => micOnly(c, p, d));
     for (const [name, fn] of Object.entries(handlers)) ipcMain.handle(name, async (e, ...a) => {

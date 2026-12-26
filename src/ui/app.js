@@ -173,12 +173,18 @@ const view = $('#hand-view'), pen = view.getContext('2d'), KEY = () => getComput
 let trailNote = 0;
 const hands = new Hands({ model: () => S.handModel(), onHand(h, points, why) {
   if (why === 'gone') { did('Your camera went away'); return handControl(false); }
-  S.hand(h); if (h) trailNote ||= 0;
-  pen.clearRect(0, 0, 560, 320); if (!points) { if (Date.now() > trailNote) $('#hand-tip').textContent = 'Hold your hand up to the camera.'; return; }
-  const at = (p) => [(1 - p.x) * 400 + 80, p.y * 300 + 10]; pen.strokeStyle = h.grab ? '#6ff0b6' : KEY(); pen.lineWidth = 3; pen.lineCap = 'round'; pen.beginPath(); for (const [a, b] of BONES) { pen.moveTo(...at(points[a])); pen.lineTo(...at(points[b])); } pen.stroke();
-  pen.fillStyle = '#f7f2fa'; for (const p of points) { pen.beginPath(); pen.arc(...at(p), 4.5, 0, 7); pen.fill(); }
-  if (Date.now() > trailNote) $('#hand-tip').textContent = h.grab ? 'Holding. Open your hand to drop.' : 'Close your fist on a window to grab it. Swipe to throw it.';
+  S.hand(h && { x: h.x, y: h.y, grab: h.grab, two: h.two, sign: h.sign, held: !asking && /^thumb/.test(h.sign) ? 0 : h.held, turning: h.turning, swipe: h.swipe });
+  const doing = !h ? '' : h.two ? 'stretch' : h.grab ? 'grab' : h.turning ? 'point' : h.sign || ''; for (const li of $$('#signs li')) li.classList.toggle('on', li.dataset.sign.split(' ').includes(doing));
+  if (h?.act) handSign(h.act); if (h?.turn) S.handAct('volume', h.turn).catch(() => {});
+  pen.clearRect(0, 0, 560, 320); if (!points?.length) { if (Date.now() > trailNote) $('#hand-tip').textContent = 'Hold your hand up to the camera.'; return; }
+  const at = (p) => [(1 - p.x) * 400 + 80, p.y * 300 + 10]; pen.strokeStyle = h.grab ? '#6ff0b6' : KEY(); pen.lineWidth = 3; pen.lineCap = 'round'; pen.fillStyle = '#f7f2fa';
+  for (const one of points) { pen.beginPath(); for (const [a, b] of BONES) { pen.moveTo(...at(one[a])); pen.lineTo(...at(one[b])); } pen.stroke(); for (const p of one) { pen.beginPath(); pen.arc(...at(p), 4.5, 0, 7); pen.fill(); } }
+  if (Date.now() > trailNote) $('#hand-tip').textContent = h.two ? 'Stretching. Move your hands apart or together.' : h.grab ? 'Holding. Open your hand to drop.' : h.turning ? 'Turning the volume.' : '';
 } });
+function handSign(act) {
+  if ((act === 'yes' || act === 'no') && !asking) return; // thumbs only count when there's a question
+  S.handAct(act).catch((e) => did(e.message)); if (act === 'yes' || act === 'no') S.confirm(act === 'yes'); else if (act === 'listen' && mode !== 'listening') talk();
+}
 let handBusy = false;
 async function handControl(on) {
   if (handBusy) return; handBusy = true; const b = $('#hand'); b.disabled = true; b.textContent = on ? 'Starting camera…' : 'Hand control';

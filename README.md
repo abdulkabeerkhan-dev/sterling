@@ -39,6 +39,17 @@ Press **Hand control**, or just ask for it. Then face your webcam:
 - **Close your fist** on a window to grab it, and carry it wherever you like.
 - **Open your hand** to drop it there.
 - **Swipe** an open hand to throw the front window to your other screen. Swipe towards it: sideways, up or down. With one screen, a sideways swipe fills that half.
+- **Close your other fist too** and move your hands apart or together to stretch or shrink the window you're holding.
+- **Point one finger and draw circles** to turn the volume. Clockwise is louder.
+
+Hold one of these still for a moment, until the ring round the marker fills up:
+
+| Sign | What happens |
+|---|---|
+| Peace sign | Sterling listens |
+| Three fingers | Play or pause your music or video |
+| Horns (first and little finger) | Show the desktop, and again to bring your windows back |
+| Thumb up, or thumb down | Yes or no, when Sterling asks you something |
 
 Good light helps, and so does keeping your whole hand in view. Windows won't let Sterling move programs that run as administrator. The camera picture stays on your computer, and the camera is only on while hand control is.
 

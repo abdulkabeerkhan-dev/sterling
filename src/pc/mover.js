@@ -57,6 +57,16 @@ class Mover {
     this.pc.focus(w.id); return this.held;
   }
   drag(x, y) { const h = this.held; if (!h) return null; if (this.pc.gone(h.id)) { this.held = null; return null; } h.x = x - h.dx; h.y = y - h.dy; this.pc.place(h.id, h.x, h.y); return h; }
+  /** Two hands on one window: it grows and shrinks with the space between them, and follows the point halfway. */
+  stretch(p, q) {
+    const h = this.held; if (!h || this.pc.gone(h.id)) return null;
+    const apart = Math.max(60, Math.hypot(p.x - q.x, p.y - q.y)), cx = (p.x + q.x) / 2, cy = (p.y + q.y) / 2;
+    h.pull ||= { apart, w: h.w, h: h.h, x: h.x + h.w / 2 - cx, y: h.y + h.h / 2 - cy };
+    const s = this.screenOf(h).work, k = apart / h.pull.apart, most = Math.min(s.w / h.pull.w, s.h / h.pull.h), least = Math.min(1, Math.max(360 / h.pull.w, 240 / h.pull.h)), by = Math.min(Math.max(k, least), Math.max(most, least));
+    h.w = h.pull.w * by; h.h = h.pull.h * by; h.x = cx + h.pull.x * by - h.w / 2; h.y = cy + h.pull.y * by - h.h / 2; h.was = false; this.pc.place(h.id, h.x, h.y, h.w, h.h); return h;
+  }
+  /** One hand let go. Carry on holding with the other, from where the window is now. */
+  relax(x, y) { const h = this.held; if (!h?.pull) return; h.pull = null; h.dx = x - h.x; h.dy = y - h.y; }
   drop(x, y) {
     const h = this.held; this.held = null; if (!h || this.pc.gone(h.id)) return null;
     const to = screenAt(this.screens(), x, y), now = { ...h, ...this.pc.rect(h.id), big: false }, s = to.work;
