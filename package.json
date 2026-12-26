@@ -1,7 +1,7 @@
 {
   "name": "sterling-assistant",
   "productName": "Sterling",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A voice assistant for your own computer. It reads your email and calendar and briefs you every morning.",
   "main": "src/main.js",
   "license": "MIT",

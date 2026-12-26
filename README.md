@@ -4,18 +4,27 @@ Your own voice assistant for Windows, with a film-style display. It answers in a
 
 ![Sterling speaking, with the day's events and email around it](docs/sterling.jpg)
 
+## Get Sterling
+
+You need Windows 10 or 11, 64-bit. You don't need to install anything else.
+
+1. **[Download Sterling for Windows](https://github.com/abdulkabeerkhan-dev/sterling/releases/latest/download/Sterling-windows.zip)**.
+2. Right-click the zip, choose **Extract All**, and wait for it to finish. Don't run it from inside the zip.
+3. Open the new folder and double-click **Sterling.exe**.
+4. Windows may say it "protected your PC", because Sterling is free and isn't signed. Press **More info**, then **Run anyway**.
+
+## Add your Groq key
+
+Groq is what lets Sterling think and hear you. You can get a key on its free plan.
+
+1. Go to [console.groq.com/keys](https://console.groq.com/keys) and sign up or sign in.
+2. Press **Create API Key**, give it any name, and copy the key. It starts with `gsk_`.
+3. In Sterling, open **Settings** and paste it under **Thinking and hearing: Groq**.
+4. Press **Connect**. That's it. Tap the core and say hello.
+
+Your key is yours alone, so don't share it or show it in a video. Sterling keeps it locked on your computer. The free plan has limits, so if Sterling says it's busy, give it a minute.
+
 ## Try it
-
-You need [Node.js](https://nodejs.org) 22 or newer.
-
-```
-git clone https://github.com/abdulkabeerkhan-dev/sterling.git
-cd sterling
-npm install
-npm start
-```
-
-No Git? Press **Code**, then **Download ZIP**, unzip it, and run the last two lines in that folder.
 
 Press **Try a practice run** first. It uses made-up people and prepared answers, so you don't need any keys.
 
@@ -105,14 +114,19 @@ Keys, your email password and calendar links are locked with Windows' own encryp
 
 Emails and files can hold tricks aimed at an AI. Once Sterling has read one, it asks you before it opens any website.
 
-## Make a Windows app
+## Run it from the code
+
+You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```
-npm run package
+git clone https://github.com/abdulkabeerkhan-dev/sterling.git
+cd sterling
+npm install
+npm start
 ```
 
-You'll find `Sterling.exe` in `dist/Sterling-win32-x64`. It isn't signed, so Windows warns you the first time.
+To make your own `Sterling.exe`, run `npm run package`. You'll find it in `dist/Sterling-win32-x64`.
 
 ## Licences
 
-Sterling is under the MIT licence. It's an original project, and isn't linked to Marvel or any film. The font is Saira (SIL Open Font License). Hand tracking is Google's MediaPipe (Apache 2.0).
+Sterling is under the MIT licence. It's an original project, and isn't linked to Marvel or any film. The font is Saira (SIL Open Font License). Hand tracking is Google's MediaPipe (Apache 2.0). The download also holds [ntgcalls](https://github.com/pytgcalls/ntgcalls) (LGPL 3.0), with its licence beside it.
