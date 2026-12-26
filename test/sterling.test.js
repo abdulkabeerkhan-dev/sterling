@@ -44,7 +44,7 @@ SUMMARY:Christmas
 DTSTART;VALUE=DATE:20261225
 DTEND;VALUE=DATE:20261226
 END:VEVENT`);
-  const on = (d) => eventsIn(text, new Date(Date.UTC(2026, 11, d)), new Date(Date.UTC(2026, 11, d + 1))).map((e) => e.title);
+  const on = (d) => eventsIn(text, new Date(2026, 11, d), new Date(2026, 11, d + 1)).map((e) => e.title);
   assert.deepEqual(on(25), ['Christmas', 'Stand-up, later']);
   assert.deepEqual(on(24), []);
   assert.deepEqual(on(26), ['Stand-up']);
